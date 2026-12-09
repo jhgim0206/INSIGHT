@@ -1,0 +1,770 @@
+[
+ {
+  "id": "Q-T01-PRE-1",
+  "tag": "T01",
+  "purpose": "pre",
+  "group": "G-T01",
+  "stem": "I ___ my homework yesterday.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "have already finished",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "b",
+    "text": "finished",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "c",
+    "text": "have finished",
+    "correct": false,
+    "tag": "T01"
+   }
+  ]
+ },
+ {
+  "id": "Q-T01-PRE-2",
+  "tag": "T01",
+  "purpose": "pre",
+  "group": "G-T01",
+  "stem": "We ___ to Jeju two years ago.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "have been",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "b",
+    "text": "went",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "c",
+    "text": "have gone",
+    "correct": false,
+    "tag": "T01"
+   }
+  ]
+ },
+ {
+  "id": "Q-T01-POST-1",
+  "tag": "T01",
+  "purpose": "post",
+  "group": "G-T01",
+  "stem": "She ___ her friend last Monday.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "has met",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "b",
+    "text": "has already met",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "c",
+    "text": "met",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T01-POST-2",
+  "tag": "T01",
+  "purpose": "post",
+  "group": "G-T01",
+  "stem": "They ___ the movie in 2023.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "have already watched",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "b",
+    "text": "watched",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "c",
+    "text": "have watched",
+    "correct": false,
+    "tag": "T01"
+   }
+  ]
+ },
+ {
+  "id": "Q-T01-CONFIRM-1",
+  "tag": "T01",
+  "purpose": "confirm",
+  "group": "G-T01",
+  "stem": "I ___ him at the station an hour ago.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "have seen",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "b",
+    "text": "saw",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "c",
+    "text": "have just seen",
+    "correct": false,
+    "tag": "T01"
+   }
+  ]
+ },
+ {
+  "id": "Q-T01-REVIEW-1",
+  "tag": "T01",
+  "purpose": "review",
+  "group": "G-T01",
+  "stem": "My father ___ his car last week.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "has sold",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "b",
+    "text": "has just sold",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "c",
+    "text": "sold",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T01-PRACTICE-1",
+  "tag": "T01",
+  "purpose": "practice",
+  "group": "G-T01",
+  "stem": "He ___ the report last Friday.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "sent",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "b",
+    "text": "has already sent",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "c",
+    "text": "has sent",
+    "correct": false,
+    "tag": "T01"
+   }
+  ]
+ },
+ {
+  "id": "Q-T01-PRACTICE-2",
+  "tag": "T01",
+  "purpose": "practice",
+  "group": "G-T01",
+  "stem": "We ___ a new TV last month.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "have bought",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "b",
+    "text": "have just bought",
+    "correct": false,
+    "tag": "T01"
+   },
+   {
+    "id": "c",
+    "text": "bought",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T02-PRE-1",
+  "tag": "T02",
+  "purpose": "pre",
+  "group": "G-T02",
+  "stem": "I have lived in Seoul ___ 2018.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "for",
+    "correct": false,
+    "tag": "T02"
+   },
+   {
+    "id": "b",
+    "text": "since",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T02-PRE-2",
+  "tag": "T02",
+  "purpose": "pre",
+  "group": "G-T02",
+  "stem": "She has studied English ___ three years.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "for",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "b",
+    "text": "since",
+    "correct": false,
+    "tag": "T02"
+   }
+  ]
+ },
+ {
+  "id": "Q-T02-POST-1",
+  "tag": "T02",
+  "purpose": "post",
+  "group": "G-T02",
+  "stem": "We have known each other ___ ten years.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "since",
+    "correct": false,
+    "tag": "T02"
+   },
+   {
+    "id": "b",
+    "text": "for",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T02-POST-2",
+  "tag": "T02",
+  "purpose": "post",
+  "group": "G-T02",
+  "stem": "He has worked here ___ last March.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "for",
+    "correct": false,
+    "tag": "T02"
+   },
+   {
+    "id": "b",
+    "text": "since",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T02-CONFIRM-1",
+  "tag": "T02",
+  "purpose": "confirm",
+  "group": "G-T02",
+  "stem": "They have been married ___ 2015.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "for",
+    "correct": false,
+    "tag": "T02"
+   },
+   {
+    "id": "b",
+    "text": "since",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T02-REVIEW-1",
+  "tag": "T02",
+  "purpose": "review",
+  "group": "G-T02",
+  "stem": "I have waited for the bus ___ two hours.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "since",
+    "correct": false,
+    "tag": "T02"
+   },
+   {
+    "id": "b",
+    "text": "for",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T02-PRACTICE-1",
+  "tag": "T02",
+  "purpose": "practice",
+  "group": "G-T02",
+  "stem": "It has rained ___ Monday.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "since",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "b",
+    "text": "for",
+    "correct": false,
+    "tag": "T02"
+   }
+  ]
+ },
+ {
+  "id": "Q-T02-PRACTICE-2",
+  "tag": "T02",
+  "purpose": "practice",
+  "group": "G-T02",
+  "stem": "My sister has played the violin ___ five years.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "since",
+    "correct": false,
+    "tag": "T02"
+   },
+   {
+    "id": "b",
+    "text": "for",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T03-PRE-1",
+  "tag": "T03",
+  "purpose": "pre",
+  "group": "G-T03",
+  "stem": "She ___ to school by bus every day.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "go",
+    "correct": false,
+    "tag": "T03"
+   },
+   {
+    "id": "b",
+    "text": "goes",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T03-PRE-2",
+  "tag": "T03",
+  "purpose": "pre",
+  "group": "G-T03",
+  "stem": "My parents ___ in Busan.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "lives",
+    "correct": false,
+    "tag": "T03"
+   },
+   {
+    "id": "b",
+    "text": "live",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T03-POST-1",
+  "tag": "T03",
+  "purpose": "post",
+  "group": "G-T03",
+  "stem": "Tom ___ coffee every morning.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "drink",
+    "correct": false,
+    "tag": "T03"
+   },
+   {
+    "id": "b",
+    "text": "drinks",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T03-POST-2",
+  "tag": "T03",
+  "purpose": "post",
+  "group": "G-T03",
+  "stem": "The students ___ a test on Fridays.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "take",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "b",
+    "text": "takes",
+    "correct": false,
+    "tag": "T03"
+   }
+  ]
+ },
+ {
+  "id": "Q-T03-CONFIRM-1",
+  "tag": "T03",
+  "purpose": "confirm",
+  "group": "G-T03",
+  "stem": "My brother ___ soccer on weekends.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "plays",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "b",
+    "text": "play",
+    "correct": false,
+    "tag": "T03"
+   }
+  ]
+ },
+ {
+  "id": "Q-T03-REVIEW-1",
+  "tag": "T03",
+  "purpose": "review",
+  "group": "G-T03",
+  "stem": "The dog ___ a lot at night.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "bark",
+    "correct": false,
+    "tag": "T03"
+   },
+   {
+    "id": "b",
+    "text": "barks",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T03-PRACTICE-1",
+  "tag": "T03",
+  "purpose": "practice",
+  "group": "G-T03",
+  "stem": "Every child ___ a name tag.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "have",
+    "correct": false,
+    "tag": "T03"
+   },
+   {
+    "id": "b",
+    "text": "has",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T03-PRACTICE-2",
+  "tag": "T03",
+  "purpose": "practice",
+  "group": "G-T03",
+  "stem": "Mina and Jisu ___ the same class.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "take",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "b",
+    "text": "takes",
+    "correct": false,
+    "tag": "T03"
+   }
+  ]
+ },
+ {
+  "id": "Q-T04-PRE-1",
+  "tag": "T04",
+  "purpose": "pre",
+  "group": "G-T04",
+  "stem": "He can ___ the piano very well.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "plays",
+    "correct": false,
+    "tag": "T04"
+   },
+   {
+    "id": "b",
+    "text": "play",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "c",
+    "text": "played",
+    "correct": false,
+    "tag": "T04"
+   }
+  ]
+ },
+ {
+  "id": "Q-T04-PRE-2",
+  "tag": "T04",
+  "purpose": "pre",
+  "group": "G-T04",
+  "stem": "You should ___ more water.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "drinks",
+    "correct": false,
+    "tag": "T04"
+   },
+   {
+    "id": "b",
+    "text": "to drink",
+    "correct": false,
+    "tag": "T04"
+   },
+   {
+    "id": "c",
+    "text": "drink",
+    "correct": true,
+    "tag": null
+   }
+  ]
+ },
+ {
+  "id": "Q-T04-POST-1",
+  "tag": "T04",
+  "purpose": "post",
+  "group": "G-T04",
+  "stem": "She will ___ us tomorrow.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "visited",
+    "correct": false,
+    "tag": "T04"
+   },
+   {
+    "id": "b",
+    "text": "visit",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "c",
+    "text": "visits",
+    "correct": false,
+    "tag": "T04"
+   }
+  ]
+ },
+ {
+  "id": "Q-T04-POST-2",
+  "tag": "T04",
+  "purpose": "post",
+  "group": "G-T04",
+  "stem": "We must ___ our homework first.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "finished",
+    "correct": false,
+    "tag": "T04"
+   },
+   {
+    "id": "b",
+    "text": "finish",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "c",
+    "text": "to finish",
+    "correct": false,
+    "tag": "T04"
+   }
+  ]
+ },
+ {
+  "id": "Q-T04-CONFIRM-1",
+  "tag": "T04",
+  "purpose": "confirm",
+  "group": "G-T04",
+  "stem": "My sister can ___ three languages.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "speaks",
+    "correct": false,
+    "tag": "T04"
+   },
+   {
+    "id": "b",
+    "text": "speak",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "c",
+    "text": "spoke",
+    "correct": false,
+    "tag": "T04"
+   }
+  ]
+ },
+ {
+  "id": "Q-T04-REVIEW-1",
+  "tag": "T04",
+  "purpose": "review",
+  "group": "G-T04",
+  "stem": "You may ___ the room now.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "left",
+    "correct": false,
+    "tag": "T04"
+   },
+   {
+    "id": "b",
+    "text": "leave",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "c",
+    "text": "leaves",
+    "correct": false,
+    "tag": "T04"
+   }
+  ]
+ },
+ {
+  "id": "Q-T04-PRACTICE-1",
+  "tag": "T04",
+  "purpose": "practice",
+  "group": "G-T04",
+  "stem": "They might ___ late today.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "come",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "b",
+    "text": "came",
+    "correct": false,
+    "tag": "T04"
+   },
+   {
+    "id": "c",
+    "text": "comes",
+    "correct": false,
+    "tag": "T04"
+   }
+  ]
+ },
+ {
+  "id": "Q-T04-PRACTICE-2",
+  "tag": "T04",
+  "purpose": "practice",
+  "group": "G-T04",
+  "stem": "He should ___ to the doctor.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "go",
+    "correct": true,
+    "tag": null
+   },
+   {
+    "id": "b",
+    "text": "to go",
+    "correct": false,
+    "tag": "T04"
+   },
+   {
+    "id": "c",
+    "text": "goes",
+    "correct": false,
+    "tag": "T04"
+   }
+  ]
+ }
+]

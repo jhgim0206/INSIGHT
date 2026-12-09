@@ -1,0 +1,90 @@
+{
+  "version": "draft-0.1",
+  "note": "시연용 초안입니다. 팀 2인 검수 후 버전을 올려 주세요. 문장은 해설의 근거로 인용되므로 수정 시 문장 단위로 고쳐 주세요.",
+  "docs": [
+    {
+      "id": "D-T01-1",
+      "tag": "T01",
+      "level": "beginner",
+      "title": "과거 시점 표현이 있으면 과거시제",
+      "text": "yesterday, last week, two years ago, in 2023처럼 끝난 과거의 특정 시점을 말하는 표현이 있으면 동사는 과거시제로 쓴다. 예: I finished my homework yesterday. 현재완료(have/has + 과거분사)는 이런 표현과 함께 쓰지 않는다. 틀린 예: I have finished my homework yesterday."
+    },
+    {
+      "id": "D-T01-2",
+      "tag": "T01",
+      "level": "intermediate",
+      "title": "현재완료와 과거시제의 차이",
+      "text": "현재완료는 과거의 일이 현재와 연결되어 있을 때 쓰며, 언제 일어났는지 시점을 밝히지 않는다. 과거시제는 현재와 끊어진 특정 과거 시점의 사건을 말한다. 따라서 ago, last, yesterday, in + 과거 연도, when절처럼 시점을 확정하는 표현은 과거시제와 함께 쓴다. already, just, ever, never, since, for는 현재완료와 자주 함께 쓰인다."
+    },
+    {
+      "id": "D-T01-3",
+      "tag": "T01",
+      "level": "beginner",
+      "title": "자주 하는 실수: ago와 현재완료",
+      "text": "한국어로 '~했다'를 영어로 옮길 때 현재완료를 쓰는 실수가 많다. We went to Jeju two years ago.는 맞지만 We have gone to Jeju two years ago.는 틀리다. 문장에 시점 표현이 있는지 먼저 확인하고, 있으면 과거시제를 고른다."
+    },
+    {
+      "id": "D-T02-1",
+      "tag": "T02",
+      "level": "beginner",
+      "title": "since는 시작 시점, for는 기간",
+      "text": "since 뒤에는 일이 시작된 시점이 온다. 예: since 2018, since last March, since Monday. for 뒤에는 얼마 동안인지 기간이 온다. 예: for three years, for ten years, for two hours. 숫자 + 단위(years, hours, days)가 오면 for를 쓴다."
+    },
+    {
+      "id": "D-T02-2",
+      "tag": "T02",
+      "level": "intermediate",
+      "title": "현재완료와 함께 쓰는 since와 for",
+      "text": "since와 for는 현재완료와 함께 쓰여 과거부터 지금까지 이어지는 상태를 나타낸다. since는 '~이래로'로 시작점을 가리키므로 연도, 요일, 날짜, 사건(since I moved here)이 뒤따른다. for는 '~동안'으로 길이를 가리키므로 a week, three years, a long time 같은 기간이 뒤따른다. 질문 How long ~?에는 for로도, since로도 답할 수 있지만 뒤에 오는 말의 종류가 다르다."
+    },
+    {
+      "id": "D-T02-3",
+      "tag": "T02",
+      "level": "beginner",
+      "title": "자주 하는 실수: 기간 앞에 since",
+      "text": "She has studied English since three years.는 틀린 문장이다. three years는 시점이 아니라 기간이므로 She has studied English for three years.가 맞다. 반대로 I have lived in Seoul for 2018.도 틀리며, 2018은 시점이므로 since 2018이 맞다."
+    },
+    {
+      "id": "D-T03-1",
+      "tag": "T03",
+      "level": "beginner",
+      "title": "3인칭 단수 주어 + 동사-s",
+      "text": "현재시제에서 주어가 he, she, it 또는 사람·사물 하나(Tom, my brother, the dog)이면 동사 끝에 -s나 -es를 붙인다. 예: She goes to school by bus every day. have는 has로 바뀐다. 주어가 I, you, we, they 또는 둘 이상이면 동사원형을 쓴다."
+    },
+    {
+      "id": "D-T03-2",
+      "tag": "T03",
+      "level": "intermediate",
+      "title": "수일치 판단: 주어의 수를 먼저 찾기",
+      "text": "동사의 형태는 바로 앞 단어가 아니라 문장의 주어가 단수인지 복수인지로 정한다. My parents, the students, Mina and Jisu처럼 복수이거나 and로 연결된 주어에는 -s를 붙이지 않는다. Every child, each student처럼 every나 each가 붙은 주어는 단수로 취급하므로 Every child has a name tag.가 맞다."
+    },
+    {
+      "id": "D-T03-3",
+      "tag": "T03",
+      "level": "beginner",
+      "title": "자주 하는 실수: -s를 빼거나 잘못 붙이기",
+      "text": "Tom drink coffee every morning.은 -s가 빠진 틀린 문장이고 Tom drinks coffee every morning.이 맞다. 반대로 My parents lives in Busan.은 복수 주어에 -s를 붙인 실수이며 My parents live in Busan.이 맞다."
+    },
+    {
+      "id": "D-T04-1",
+      "tag": "T04",
+      "level": "beginner",
+      "title": "조동사 뒤에는 동사원형",
+      "text": "can, will, should, must, may, might 같은 조동사 뒤에는 항상 동사원형이 온다. 예: He can play the piano very well. 주어가 3인칭 단수여도 조동사 뒤 동사에 -s를 붙이지 않는다. 틀린 예: He can plays the piano."
+    },
+    {
+      "id": "D-T04-2",
+      "tag": "T04",
+      "level": "intermediate",
+      "title": "조동사 뒤 과거형·to부정사 금지",
+      "text": "조동사는 시제와 인칭 정보를 스스로 담기 때문에 뒤따르는 동사는 형태를 바꾸지 않는다. She will visited us.처럼 과거형을 쓰거나 You should to drink more water.처럼 to를 붙이면 틀린다. 단, have to, ought to, be able to는 to와 함께 쓰는 표현이므로 따로 익혀야 한다."
+    },
+    {
+      "id": "D-T04-3",
+      "tag": "T04",
+      "level": "beginner",
+      "title": "자주 하는 실수: 조동사 + 동사-s",
+      "text": "3인칭 단수 규칙을 조동사 뒤에도 적용하는 실수가 많다. My sister can speaks three languages.는 틀리고 My sister can speak three languages.가 맞다. 조동사가 보이면 바로 뒤 동사를 원형으로 확인한다."
+    }
+  ]
+}
