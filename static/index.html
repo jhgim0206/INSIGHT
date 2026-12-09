@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>문법 오개념 학습</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">문법 오개념 학습 <span class="badge-muted">1차 MVP</span></div>
+    <form id="login" class="login">
+      <input id="userId" placeholder="학습자 ID" maxlength="40" required autocomplete="off">
+      <select id="level">
+        <option value="beginner">초급</option>
+        <option value="intermediate">중급</option>
+      </select>
+      <button type="submit">시작</button>
+    </form>
+    <label class="demo-clock" title="복습 일정 시연용: 서버에 보낼 현재 시각을 앞당깁니다">
+      시연 날짜
+      <select id="dayOffset">
+        <option value="0">오늘</option>
+        <option value="1">+1일</option>
+        <option value="3">+3일</option>
+        <option value="7">+7일</option>
+        <option value="14">+14일</option>
+      </select>
+    </label>
+  </header>
+
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="learn" class="active">학습</button>
+    <button data-tab="explain">설명</button>
+    <button data-tab="review">복습·기록</button>
+  </nav>
+
+  <main>
+    <section id="welcome" class="card">
+      <h1>반복해서 틀리는 문법을 찾아 다시 확인해요</h1>
+      <p>학습자 ID를 입력하면 로그인 없이 바로 시작합니다. 같은 ID로 다시 들어오면 기록이 이어집니다.</p>
+      <ol class="steps">
+        <li><b>사전 진단</b>으로 4개 문법 개념(8문항)을 풀어요.</li>
+        <li>틀린 문제는 <b>근거 기반 해설</b>을 보고, 같은 개념의 <b>다른 문장</b>으로 다시 확인해요.</li>
+        <li>같은 개념을 서로 다른 문제에서 2번 틀리면 <b>확인 질문</b>으로 점검해요.</li>
+        <li>오늘, 1일, 3일, 7일 뒤 <b>짧은 복습</b>(하루 최대 3문제)을 해요.</li>
+      </ol>
+    </section>
+
+    <!-- 학습 화면 -->
+    <section id="tab-learn" class="tab" hidden>
+      <div class="card mode-bar">
+        <button class="mode" data-mode="pre">사전 진단</button>
+        <div class="practice-pick">
+          <select id="practiceTag"></select>
+          <button class="mode" data-mode="practice">동형 문항 연습</button>
+        </div>
+        <button class="mode" data-mode="post">사후 평가</button>
+      </div>
+
+      <div id="banner" class="banner" hidden></div>
+
+      <div id="qcard" class="card question" hidden>
+        <div class="q-meta"><span id="qPurpose" class="pill"></span><span id="qTag" class="pill tag"></span><span id="qProgress" class="muted"></span></div>
+        <p id="qStem" class="stem"></p>
+        <div id="qChoices" class="choices"></div>
+        <div id="qFeedback" class="feedback" hidden></div>
+        <div class="actions">
+          <button id="btnExplain" hidden>해설 보기</button>
+          <button id="btnSame" class="secondary" hidden>같은 개념 다른 문제</button>
+          <button id="btnNext" hidden>다음 문제</button>
+        </div>
+      </div>
+      <div id="learnEmpty" class="card muted" hidden></div>
+    </section>
+
+    <!-- 설명 화면 -->
+    <section id="tab-explain" class="tab" hidden>
+      <div id="explainBox" class="card">
+        <p class="muted">틀린 문제에서 ‘해설 보기’를 누르면 이곳에 근거와 함께 설명이 나타납니다.</p>
+      </div>
+      <form id="freeAsk" class="card free-ask">
+        <label for="freeQ">직접 질문하기 <span class="muted">(검수 자료에 근거가 없으면 답을 보류합니다)</span></label>
+        <div class="row">
+          <input id="freeQ" maxlength="500" placeholder="예: since랑 for는 어떻게 구분해요?">
+          <button type="submit">질문</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 복습·기록 화면 -->
+    <section id="tab-review" class="tab" hidden>
+      <div class="card">
+        <div class="section-head"><h2>오늘의 복습</h2><span id="reviewNow" class="muted"></span></div>
+        <div id="reviewList"></div>
+      </div>
+      <div class="card">
+        <h2>개념별 상태</h2>
+        <table class="grid" id="tagTable">
+          <thead><tr><th>개념</th><th>상태</th><th>반복 오답</th><th>사전 정답</th><th>사후 정답</th><th>복습 단계</th><th>다음 복습</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted small">사전·사후 정답률은 서로 다른 문항으로 측정합니다. 복습에서 재사용한 문항은 평가에 넣지 않습니다.</p>
+      </div>
+      <div class="card">
+        <h2>최근 풀이 기록</h2>
+        <table class="grid" id="historyTable">
+          <thead><tr><th>시각</th><th>문항</th><th>용도</th><th>결과</th><th>오답 태그</th><th>풀이 시간</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
