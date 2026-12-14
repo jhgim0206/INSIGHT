@@ -380,19 +380,30 @@ def summary(conn, *, user_id: str, now: datetime) -> dict:
 # ---------- 학습 통계 대시보드 / 평가 완료 화면 ----------
 
 def _purpose_accuracy(conn, user_id: str, purpose: str, tag: Optional[str] = None) -> dict:
-    sql = ("SELECT COUNT(*) n, COALESCE(SUM(is_correct),0) c FROM attempts"
-           " WHERE user_id=? AND purpose=?")
+    """평가 정답률. 문항마다 첫 풀이만 센다. 모든 문항을 풀어야 complete=True."""
+    sql = ("SELECT COUNT(*) n, COALESCE(SUM(a.is_correct),0) c FROM attempts a"
+           " WHERE a.user_id=? AND a.purpose=? AND a.rowid=(SELECT MIN(b.rowid) FROM attempts b"
+           " WHERE b.user_id=a.user_id AND b.question_id=a.question_id AND b.purpose=a.purpose)")
+    tsql = "SELECT COUNT(*) FROM questions WHERE purpose=?"
     params: list = [user_id, purpose]
+    tparams: list = [purpose]
     if tag:
-        sql += " AND question_tag=?"
+        sql += " AND a.question_tag=?"
         params.append(tag)
+        tsql += " AND tag=?"
+        tparams.append(tag)
     row = conn.execute(sql, params).fetchone()
+    total = conn.execute(tsql, tparams).fetchone()[0]
     n, c = row["n"], row["c"]
-    return {"answered": n, "correct": c, "rate": round(c / n * 100, 1) if n else None}
+    return {"answered": n, "correct": c, "total": total, "complete": bool(total) and n >= total,
+            "rate": round(c / n * 100, 1) if n else None}
 
 
-def _diff(pre: Optional[float], post: Optional[float]) -> Optional[float]:
-    return round(post - pre, 1) if pre is not None and post is not None else None
+def _diff(pre: dict, post: dict) -> Optional[float]:
+    """개선 정도(%p). 사전·사후 평가를 모두 마쳤을 때만 계산하고, 아니면 None(미평가)."""
+    if not (pre["complete"] and post["complete"]):
+        return None
+    return round(post["rate"] - pre["rate"], 1)
 
 
 def _tag_compare(conn, user_id: str) -> list:
@@ -401,7 +412,7 @@ def _tag_compare(conn, user_id: str) -> list:
         pre = _purpose_accuracy(conn, user_id, "pre", t["id"])
         post = _purpose_accuracy(conn, user_id, "post", t["id"])
         out.append({"tag": t["id"], "name": t["name"], "pre": pre, "post": post,
-                    "diff": _diff(pre["rate"], post["rate"])})
+                    "diff": _diff(pre, post)})
     return out
 
 
@@ -464,6 +475,7 @@ def assessment_result(conn, *, user_id: str, purpose: str) -> dict:
     post = _purpose_accuracy(conn, user_id, "post")
     me = pre if purpose == "pre" else post
     tags = _tag_compare(conn, user_id)
+    both = pre["complete"] and post["complete"]
 
     # 이번 평가에서 틀린 문항이 있는 개념 = 아직 남은 취약 개념
     key = "pre" if purpose == "pre" else "post"
@@ -481,12 +493,11 @@ def assessment_result(conn, *, user_id: str, purpose: str) -> dict:
         "answered": me["answered"],
         "correct": me["correct"],
         "score": me["rate"],
-        "complete": me["answered"] >= total_q,
+        "complete": me["complete"],
         "pre": pre,
         "post": post,
-        "improvement": _diff(pre["rate"], post["rate"]),
-        "improved_questions": (post["correct"] - pre["correct"])
-        if pre["answered"] and post["answered"] else None,
+        "improvement": _diff(pre, post),
+        "improved_questions": (post["correct"] - pre["correct"]) if both else None,
         "tags": tags,
         "remaining_weak": remaining,
     }

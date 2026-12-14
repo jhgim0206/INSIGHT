@@ -185,3 +185,6 @@ button.wide { width: 100%; padding: 11px; margin-top: 8px; font-weight: 600; }
 @media (max-width: 600px) {
   .stat-grid.three { grid-template-columns: 1fr; }
 }
+.none, .stat-value.none, .vbar-val.none, .grid td.none { color: #9ca3af; font-weight: 500; }
+.stat-value.sm.none { font-size: 17px; line-height: 1.75; }
+.hval { width: 52px; }

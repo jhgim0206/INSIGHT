@@ -218,13 +218,22 @@ def test_assessment_result_and_dashboard(make_client):
         attempt(c, q["question_id"], k[q["question_id"]]["right" if ok else "wrong"], "pre")
     r = c.get("/users/u1/assessment", params={"purpose": "pre"}).json()
     assert r["complete"] and r["correct"] == 4 and r["score"] == 50.0
-    assert r["improvement"] is None
+    assert r["improvement"] is None and r["post"]["answered"] == 0  # 사후 미평가
+    assert all(t["diff"] is None for t in r["tags"])
     assert [w["tag"] for w in r["remaining_weak"]] == ["T03", "T04"]
     assert all(w["review_scheduled"] for w in r["remaining_weak"])
     # 사후: T04 한 문항만 틀림 → 7/8
     wrong_once = next(q["question_id"] for q in post if q["tag"] == "T04")
-    for q in post:
+    for i, q in enumerate(post):
         attempt(c, q["question_id"], k[q["question_id"]]["wrong" if q["question_id"] == wrong_once else "right"], "post")
+        if i == 3:
+            # 사후 평가를 다 마치기 전에는 개선 정도를 계산하지 않음(미평가)
+            mid = c.get("/users/u1/assessment", params={"purpose": "post"}).json()
+            assert mid["complete"] is False and mid["post"]["answered"] == 4
+            assert mid["improvement"] is None and mid["improved_questions"] is None
+            assert all(t["diff"] is None for t in mid["tags"] if not t["post"]["complete"])
+    # 같은 문항을 다시 풀어도 평가 정답률은 첫 풀이만 센다
+    attempt(c, wrong_once, k[wrong_once]["right"], "post")
     r = c.get("/users/u1/assessment", params={"purpose": "post"}).json()
     assert r["correct"] == 7 and r["score"] == 87.5
     assert r["improvement"] == 37.5 and r["improved_questions"] == 3
@@ -234,7 +243,7 @@ def test_assessment_result_and_dashboard(make_client):
     assert c.get("/users/u1/assessment", params={"purpose": "x"}).status_code == 422
 
     d = c.get("/users/u1/dashboard").json()
-    assert d["total_attempts"] == 16 and d["correct"] == 11 and d["accuracy"] == 68.8
+    assert d["total_attempts"] == 17 and d["correct"] == 12 and d["accuracy"] == 70.6
     assert d["avg_seconds"] is None  # 테스트는 풀이 시간을 보내지 않음
     weak = {w["tag"]: w["wrong_count"] for w in d["weak_tags"]}
     assert set(weak) <= {"T01", "T02", "T03", "T04"} and sum(weak.values()) <= 5

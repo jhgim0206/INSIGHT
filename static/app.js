@@ -252,8 +252,16 @@ function fmtPct(v, suffix = "%") {
   if (v == null) return "-";
   return (Number.isInteger(v) ? v : v.toFixed(1)) + suffix;
 }
+const NOT_EVAL = "미평가";
+function fmtRate(a) {
+  return a.answered ? fmtPct(a.rate) : NOT_EVAL;
+}
+function fmtCount(a) {
+  if (!a.answered) return NOT_EVAL;
+  return `${a.correct}/${a.answered}문항${a.complete ? "" : ` · ${a.answered}/${a.total} 진행 중`}`;
+}
 function fmtDiff(v) {
-  if (v == null) return "-";
+  if (v == null) return NOT_EVAL;
   return (v > 0 ? "+" : "") + fmtPct(v, "%p");
 }
 function diffClass(v) {
@@ -288,17 +296,17 @@ function renderResult(r) {
   const sub = isPost ? "학습 전후의 문법 이해도를 확인하세요." : "현재 나의 문법 이해도를 확인하세요.";
   const pre = r.pre, post = r.post;
   const iq = r.improved_questions;
-  const iqText = iq == null ? (isPost ? "사전 진단 기록 없음" : "사후 평가 전")
+  const iqText = iq == null ? "사전·사후 평가 완료 후 계산"
     : iq > 0 ? `${iq}문항 향상` : iq < 0 ? `${-iq}문항 하락` : "변화 없음";
   const bar = (label, a, cls) => {
     const h = a.rate == null ? 0 : a.rate;
     return `<div class="vbar-col">
       <div class="vbar-area"><div class="vbar ${cls}" style="height:${h}%">
-        <span class="vbar-val ${cls}">${a.rate == null ? "미응시" : fmtPct(a.rate)}</span></div></div>
+        <span class="vbar-val ${cls}${a.answered ? "" : " none"}">${fmtRate(a)}</span></div></div>
       <div class="vbar-label">${label}</div></div>`;
   };
   const rows = r.tags.map((t) => `<tr><td>${tagLabel(t.tag, t.name)}</td>
-      <td>${fmtPct(t.pre.rate)}</td><td>${fmtPct(t.post.rate)}</td>
+      <td class="${t.pre.answered ? "" : "none"}">${fmtRate(t.pre)}</td><td class="${t.post.answered ? "" : "none"}">${fmtRate(t.post)}</td>
       <td class="delta ${diffClass(t.diff)}">${fmtDiff(t.diff)}</td></tr>`).join("");
   let weak;
   if (r.remaining_weak.length) {
@@ -318,9 +326,9 @@ function renderResult(r) {
       <b>${r.answered}문항 중 ${r.correct}문항 정답</b>
     </div>
     <div class="stat-grid three">
-      <div class="stat center"><div class="stat-label">사전 진단</div><div class="stat-value sm">${fmtPct(pre.rate)}</div><div class="stat-sub">${pre.correct}/${pre.answered}문항</div></div>
-      <div class="stat center"><div class="stat-label">사후 평가</div><div class="stat-value sm blue">${fmtPct(post.rate)}</div><div class="stat-sub">${post.answered ? `${post.correct}/${post.answered}문항` : "미응시"}</div></div>
-      <div class="stat center"><div class="stat-label">개선 정도</div><div class="stat-value sm ${diffClass(r.improvement)}">${fmtDiff(r.improvement)}</div><div class="stat-sub">${iqText}</div></div>
+      <div class="stat center"><div class="stat-label">사전 진단</div><div class="stat-value sm ${pre.answered ? "" : "none"}">${fmtRate(pre)}</div><div class="stat-sub">${fmtCount(pre)}</div></div>
+      <div class="stat center"><div class="stat-label">사후 평가</div><div class="stat-value sm ${post.answered ? "blue" : "none"}">${fmtRate(post)}</div><div class="stat-sub">${fmtCount(post)}</div></div>
+      <div class="stat center"><div class="stat-label">개선 정도</div><div class="stat-value sm ${r.improvement == null ? "none" : diffClass(r.improvement)}">${fmtDiff(r.improvement)}</div><div class="stat-sub">${iqText}</div></div>
     </div>
     <h3>사전·사후 정답률 비교</h3>
     <div class="vchart">
@@ -334,7 +342,7 @@ function renderResult(r) {
     <table class="grid result-table"><thead><tr><th>문법 개념</th><th>사전</th><th>사후</th><th>변화</th></tr></thead>
       <tbody>${rows}</tbody></table>
     ${weak}
-    ${isPost ? "" : (r.post.answered ? "" : `<button id="resultNext" class="secondary wide">사후 평가 시작하기</button>`)}
+    ${isPost ? "" : (r.post.complete ? "" : `<button id="resultNext" class="secondary wide">사후 평가 시작하기</button>`)}
     <button id="resultGo" class="wide">복습 일정 확인하기</button>`;
 }
 
@@ -427,7 +435,7 @@ function renderDashboard(d) {
   $("dWeak").textContent = `${d.weak_tags.length}개`;
   $("dTime").textContent = d.avg_seconds == null ? "-" : `${d.avg_seconds}초`;
   const line = (a, cls) => `<div class="hbar"><div class="track"><div class="fill ${cls}" style="width:${a.rate || 0}%"></div></div>
-      <span class="hval">${a.answered ? fmtPct(a.rate) : "-"}</span></div>`;
+      <span class="hval${a.answered ? "" : " none"}">${fmtRate(a)}</span></div>`;
   $("dBars").innerHTML = d.tag_compare.map((t) => `<div class="tag-bars">
       <div class="tag-name">${tagLabel(t.tag, t.name)}</div>${line(t.pre, "pre")}${line(t.post, "post")}</div>`).join("");
   const tr = d.today_review;
