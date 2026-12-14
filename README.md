@@ -43,6 +43,8 @@ uvicorn app.main:app --reload
 | GET | `/questions` | `user_id`, `purpose`, `tag` | 아직 풀지 않은 검수 문항(정답 제외). 없으면 `available=false` |
 | GET | `/reviews` | `user_id`, `now`(선택) | 기한 도래 문항 최대 3개, 예정 일정. 없으면 안내 메시지 |
 | GET | `/users/{id}/summary` | | 개념별 상태, 사전·사후 정답, 복습 단계, 최근 기록 |
+| GET | `/users/{id}/dashboard` | `now`(선택) | 복습·기록 화면 통계: 총 풀이 수·정답률, 평균 풀이 시간, 취약 개념·반복 오답 횟수, 개념별 사전·사후 정답률, 오늘의 복습 완료율·남은 문항 |
+| GET | `/users/{id}/assessment` | `purpose`(pre/post) | 평가 완료 화면: 점수·정답 수, 사전·사후 정답률, 개선 정도(%p), 개념별 변화, 남은 취약 개념 |
 | GET | `/health`, `/stats` | | 모델·임베딩·자료 버전 / 상태별 건수·평균 지연·비용 |
 
 `purpose` 값: `pre`(사전 평가), `post`(사후 평가), `confirm`(확인 질문), `practice`(동형 연습), `review`(복습).

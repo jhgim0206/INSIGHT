@@ -73,6 +73,7 @@
         </div>
       </div>
       <div id="learnEmpty" class="card muted" hidden></div>
+      <div id="resultCard" class="card result" hidden></div>
     </section>
 
     <!-- 설명 화면 -->
@@ -91,6 +92,32 @@
 
     <!-- 복습·기록 화면 -->
     <section id="tab-review" class="tab" hidden>
+      <div class="card dash" id="dashboard">
+        <div class="dash-head">
+          <div><h2>나의 학습 분석</h2><p class="muted small">학습 기록을 바탕으로 나의 취약 개념과 학습 성취도를 확인하세요.</p></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-label">총 학습 문항</div><div class="stat-value" id="dTotal">-</div><div class="stat-sub">누적 풀이 기록</div></div>
+          <div class="stat"><div class="stat-label">전체 정답률</div><div class="stat-value" id="dAcc">-</div><div class="stat-sub" id="dAccSub">-</div></div>
+          <div class="stat"><div class="stat-label">취약 문법 개념</div><div class="stat-value" id="dWeak">-</div><div class="stat-sub">추가 학습 필요</div></div>
+          <div class="stat"><div class="stat-label">평균 풀이 시간</div><div class="stat-value" id="dTime">-</div><div class="stat-sub">문항당 평균</div></div>
+        </div>
+        <div class="dash-sec">
+          <h3>문법 개념별 학습 성취도</h3>
+          <div class="legend"><span class="dot pre"></span>사전 진단 <span class="dot post"></span>사후 평가</div>
+          <div id="dBars"></div>
+        </div>
+        <div class="dash-sec">
+          <h3>오늘의 복습 현황</h3>
+          <div class="today-row"><span class="today-rate" id="dTodayRate">-</span><b id="dTodayCount"></b></div>
+          <div class="track big"><div class="fill post" id="dTodayFill"></div></div>
+          <p class="muted small" id="dTodayLeft"></p>
+        </div>
+        <div class="dash-sec">
+          <h3>집중 학습이 필요한 개념</h3>
+          <div id="dWeakList"></div>
+        </div>
+      </div>
       <div class="card">
         <div class="section-head"><h2>오늘의 복습</h2><span id="reviewNow" class="muted"></span></div>
         <div id="reviewList"></div>

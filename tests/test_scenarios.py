@@ -203,3 +203,45 @@ def test_contract_errors_and_idempotency(make_client):
     s = c.get("/users/u1/summary").json()
     assert len(s["recent_attempts"]) == 1
     assert c.get("/reviews", params={"user_id": "ghost"}).status_code == 404
+
+
+def test_assessment_result_and_dashboard(make_client):
+    c = make_client()
+    setup_user(c)
+    k = answer_key(c)
+    pre = c.get("/questions", params={"user_id": "u1", "purpose": "pre"}).json()["items"]
+    post = c.get("/questions", params={"user_id": "u1", "purpose": "post"}).json()["items"]
+    assert len(pre) == 8 and len(post) == 8
+    # 사전: T01·T02 개념만 맞힘 → 4/8 (T03·T04 오답)
+    for q in pre:
+        ok = q["tag"] in ("T01", "T02")
+        attempt(c, q["question_id"], k[q["question_id"]]["right" if ok else "wrong"], "pre")
+    r = c.get("/users/u1/assessment", params={"purpose": "pre"}).json()
+    assert r["complete"] and r["correct"] == 4 and r["score"] == 50.0
+    assert r["improvement"] is None
+    assert [w["tag"] for w in r["remaining_weak"]] == ["T03", "T04"]
+    assert all(w["review_scheduled"] for w in r["remaining_weak"])
+    # 사후: T04 한 문항만 틀림 → 7/8
+    wrong_once = next(q["question_id"] for q in post if q["tag"] == "T04")
+    for q in post:
+        attempt(c, q["question_id"], k[q["question_id"]]["wrong" if q["question_id"] == wrong_once else "right"], "post")
+    r = c.get("/users/u1/assessment", params={"purpose": "post"}).json()
+    assert r["correct"] == 7 and r["score"] == 87.5
+    assert r["improvement"] == 37.5 and r["improved_questions"] == 3
+    t = {x["tag"]: x for x in r["tags"]}
+    assert t["T03"]["diff"] == 100.0 and t["T04"]["diff"] == 50.0 and t["T01"]["diff"] == 0.0
+    assert [w["tag"] for w in r["remaining_weak"]] == ["T04"]
+    assert c.get("/users/u1/assessment", params={"purpose": "x"}).status_code == 422
+
+    d = c.get("/users/u1/dashboard").json()
+    assert d["total_attempts"] == 16 and d["correct"] == 11 and d["accuracy"] == 68.8
+    assert d["avg_seconds"] is None  # 테스트는 풀이 시간을 보내지 않음
+    weak = {w["tag"]: w["wrong_count"] for w in d["weak_tags"]}
+    assert set(weak) <= {"T01", "T02", "T03", "T04"} and sum(weak.values()) <= 5
+    assert d["today_review"]["done"] == 0 and d["today_review"]["remaining"] == 2
+    # 복습 1문항 풀면 완료율 반영
+    due = c.get("/reviews", params={"user_id": "u1"}).json()["due"][0]
+    attempt(c, due["question"]["question_id"], k[due["question"]["question_id"]]["right"], "review")
+    tr = c.get("/users/u1/dashboard").json()["today_review"]
+    assert tr["done"] == 1 and tr["remaining"] == 1 and tr["rate"] == 50.0
+    assert c.get("/users/nobody/dashboard").status_code == 404
