@@ -375,3 +375,129 @@ def summary(conn, *, user_id: str, now: datetime) -> dict:
     done = conn.execute("SELECT COUNT(*) FROM reviews WHERE user_id=? AND status='done'",
                         (user_id,)).fetchone()[0]
     return {"user": user, "tags": out_tags, "recent_attempts": recent, "reviews_done": done}
+
+
+# ---------- 학습 통계 대시보드 / 평가 완료 화면 ----------
+
+def _purpose_accuracy(conn, user_id: str, purpose: str, tag: Optional[str] = None) -> dict:
+    """평가 정답률. 문항마다 첫 풀이만 센다. 모든 문항을 풀어야 complete=True."""
+    sql = ("SELECT COUNT(*) n, COALESCE(SUM(a.is_correct),0) c FROM attempts a"
+           " WHERE a.user_id=? AND a.purpose=? AND a.rowid=(SELECT MIN(b.rowid) FROM attempts b"
+           " WHERE b.user_id=a.user_id AND b.question_id=a.question_id AND b.purpose=a.purpose)")
+    tsql = "SELECT COUNT(*) FROM questions WHERE purpose=?"
+    params: list = [user_id, purpose]
+    tparams: list = [purpose]
+    if tag:
+        sql += " AND a.question_tag=?"
+        params.append(tag)
+        tsql += " AND tag=?"
+        tparams.append(tag)
+    row = conn.execute(sql, params).fetchone()
+    total = conn.execute(tsql, tparams).fetchone()[0]
+    n, c = row["n"], row["c"]
+    return {"answered": n, "correct": c, "total": total, "complete": bool(total) and n >= total,
+            "rate": round(c / n * 100, 1) if n else None}
+
+
+def _diff(pre: dict, post: dict) -> Optional[float]:
+    """개선 정도(%p). 사전·사후 평가를 모두 마쳤을 때만 계산하고, 아니면 None(미평가)."""
+    if not (pre["complete"] and post["complete"]):
+        return None
+    return round(post["rate"] - pre["rate"], 1)
+
+
+def _tag_compare(conn, user_id: str) -> list:
+    out = []
+    for t in conn.execute("SELECT id, name FROM tags ORDER BY id"):
+        pre = _purpose_accuracy(conn, user_id, "pre", t["id"])
+        post = _purpose_accuracy(conn, user_id, "post", t["id"])
+        out.append({"tag": t["id"], "name": t["name"], "pre": pre, "post": post,
+                    "diff": _diff(pre, post)})
+    return out
+
+
+def _wrong_by_tag(conn, user_id: str) -> dict:
+    """오개념 태그별 오답 횟수 (오답 선택지에 붙은 태그 기준, 확인 질문 포함 전체)."""
+    return {r["choice_tag"]: r["n"] for r in conn.execute(
+        "SELECT choice_tag, COUNT(*) n FROM attempts WHERE user_id=? AND is_correct=0"
+        " AND choice_tag IS NOT NULL GROUP BY choice_tag", (user_id,))}
+
+
+def dashboard(conn, *, user_id: str, now: datetime) -> dict:
+    """복습·기록 화면의 학습 통계. 모든 수치는 attempts·reviews 기록에서 계산한다."""
+    get_user(conn, user_id)
+    row = conn.execute(
+        "SELECT COUNT(*) n, COALESCE(SUM(is_correct),0) c, AVG(elapsed_ms) avg_ms"
+        " FROM attempts WHERE user_id=?", (user_id,)).fetchone()
+    total, correct = row["n"], row["c"]
+
+    wrong = _wrong_by_tag(conn, user_id)
+    names = {t["id"]: t["name"] for t in conn.execute("SELECT id, name FROM tags")}
+    weak = []
+    for tag, name in sorted(names.items()):
+        st = tag_state(conn, user_id, tag, now)
+        n = wrong.get(tag, 0)
+        if st["state"] in ("candidate", "confirmed") or n >= config.REPEAT_THRESHOLD:
+            weak.append({"tag": tag, "name": name, "wrong_count": n, "state": st["state"]})
+    weak.sort(key=lambda w: (-w["wrong_count"], w["tag"]))
+
+    # 오늘의 복습: 오늘 푼 복습 문항 + 지금 남은 기한 도래 문항 (하루 최대치 안에서)
+    today = now.date()
+    done_today = sum(
+        1 for r in conn.execute(
+            "SELECT created_at FROM attempts WHERE user_id=? AND purpose='review'", (user_id,))
+        if parse(r["created_at"]).date() == today)
+    due = due_reviews(conn, user_id=user_id, now=now)
+    remaining = len([d for d in due["due"] if d["question"]])
+    remaining = min(remaining, max(0, config.REVIEW_DAILY_MAX - done_today))
+    target = done_today + remaining
+    return {
+        "total_attempts": total,
+        "correct": correct,
+        "accuracy": round(correct / total * 100, 1) if total else None,
+        "avg_seconds": round(row["avg_ms"] / 1000, 1) if row["avg_ms"] is not None else None,
+        "weak_tags": weak,
+        "tag_compare": _tag_compare(conn, user_id),
+        "today_review": {
+            "done": done_today, "remaining": remaining, "target": target,
+            "rate": round(done_today / target * 100, 1) if target else None,
+        },
+    }
+
+
+def assessment_result(conn, *, user_id: str, purpose: str) -> dict:
+    """사전 진단·사후 평가 완료 화면."""
+    if purpose not in ("pre", "post"):
+        raise ApiError(422, "invalid_purpose", "purpose는 pre 또는 post입니다")
+    get_user(conn, user_id)
+    total_q = conn.execute("SELECT COUNT(*) FROM questions WHERE purpose=?", (purpose,)).fetchone()[0]
+    pre = _purpose_accuracy(conn, user_id, "pre")
+    post = _purpose_accuracy(conn, user_id, "post")
+    me = pre if purpose == "pre" else post
+    tags = _tag_compare(conn, user_id)
+    both = pre["complete"] and post["complete"]
+
+    # 이번 평가에서 틀린 문항이 있는 개념 = 아직 남은 취약 개념
+    key = "pre" if purpose == "pre" else "post"
+    remaining = []
+    for t in tags:
+        a = t[key]
+        if a["answered"] and a["correct"] < a["answered"]:
+            rv = _active_review(conn, user_id, t["tag"])
+            remaining.append({"tag": t["tag"], "name": t["name"], "rate": a["rate"],
+                              "review_scheduled": rv is not None,
+                              "next_review": rv["due_at"] if rv else None})
+    return {
+        "purpose": purpose,
+        "total_questions": total_q,
+        "answered": me["answered"],
+        "correct": me["correct"],
+        "score": me["rate"],
+        "complete": me["complete"],
+        "pre": pre,
+        "post": post,
+        "improvement": _diff(pre, post),
+        "improved_questions": (post["correct"] - pre["correct"]) if both else None,
+        "tags": tags,
+        "remaining_weak": remaining,
+    }

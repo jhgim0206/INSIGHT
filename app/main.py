@@ -60,6 +60,14 @@ def create_app(llm=None, retriever=None, use_openai: bool = True) -> FastAPI:
     def user_summary(user_id: str, now: Optional[str] = None):
         return run(lambda c: learning.summary(c, user_id=user_id, now=resolve_now(now)))
 
+    @app.get("/users/{user_id}/dashboard")
+    def user_dashboard(user_id: str, now: Optional[str] = None):
+        return run(lambda c: learning.dashboard(c, user_id=user_id, now=resolve_now(now)))
+
+    @app.get("/users/{user_id}/assessment")
+    def user_assessment(user_id: str, purpose: str = "post"):
+        return run(lambda c: learning.assessment_result(c, user_id=user_id, purpose=purpose), tx=False)
+
     @app.get("/tags")
     def tags():
         return run(lambda c: [dict(r) for r in c.execute("SELECT * FROM tags ORDER BY id")], tx=False)

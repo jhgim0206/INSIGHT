@@ -95,6 +95,7 @@ document.querySelectorAll(".mode").forEach((b) =>
 async function startMode(mode, tag) {
   document.querySelectorAll(".mode").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
   hideBanner();
+  $("resultCard").hidden = true;
   try {
     const r = await api("GET", "/questions", null, { user_id: S.user, purpose: mode, tag });
     S.mode = mode;
@@ -102,9 +103,8 @@ async function startMode(mode, tag) {
     S.total = S.queue.length;
     S.resume = null;
     if (!r.available) {
-      showEmpty(mode === "practice"
-        ? `${tag} 개념의 검수된 연습 문항을 모두 풀었습니다. 복습 탭에서 일정에 맞춰 다시 확인해 보세요.`
-        : `${PURPOSE_LABEL[mode]} 문항을 모두 풀었습니다. 복습·기록 탭에서 결과를 확인하세요.`);
+      if (mode === "pre" || mode === "post") return showResult(mode);
+      showEmpty(`${tag} 개념의 검수된 연습 문항을 모두 풀었습니다. 복습 탭에서 일정에 맞춰 다시 확인해 보세요.`);
       return;
     }
     nextQuestion();
@@ -115,6 +115,7 @@ async function startMode(mode, tag) {
 
 function showEmpty(msg) {
   $("qcard").hidden = true;
+  $("resultCard").hidden = true;
   $("learnEmpty").hidden = false;
   $("learnEmpty").textContent = msg;
 }
@@ -128,9 +129,8 @@ function nextQuestion() {
       Object.assign(S, r);
       return nextQuestion();
     }
-    showEmpty(S.mode === "practice"
-      ? "연습 문제를 풀었습니다. 다른 개념을 고르거나 복습 탭으로 이동해 보세요."
-      : `${PURPOSE_LABEL[S.mode]}을(를) 마쳤습니다. 복습·기록 탭에서 결과를 확인하세요.`);
+    if (S.mode === "pre" || S.mode === "post") return showResult(S.mode);
+    showEmpty("연습 문제를 풀었습니다. 다른 개념을 고르거나 복습 탭으로 이동해 보세요.");
     return;
   }
   renderQuestion(q);
@@ -140,6 +140,7 @@ function renderQuestion(q) {
   S.current = q;
   S.shownAt = performance.now();
   $("learnEmpty").hidden = true;
+  $("resultCard").hidden = true;
   $("qcard").hidden = false;
   $("qPurpose").textContent = PURPOSE_LABEL[q.purpose] || q.purpose;
   $("qTag").textContent = `${q.tag} ${TAG_NAMES[q.tag] || ""}`;
@@ -246,6 +247,105 @@ $("btnSame").addEventListener("click", async () => {
 });
 $("btnExplain").addEventListener("click", () => askExplain({ attempt_id: S.last.attempt_id }, S.current));
 
+// ---------- 사전 진단·사후 평가 완료 화면 ----------
+function fmtPct(v, suffix = "%") {
+  if (v == null) return "-";
+  return (Number.isInteger(v) ? v : v.toFixed(1)) + suffix;
+}
+const NOT_EVAL = "미평가";
+function fmtRate(a) {
+  return a.answered ? fmtPct(a.rate) : NOT_EVAL;
+}
+function fmtCount(a) {
+  if (!a.answered) return NOT_EVAL;
+  return `${a.correct}/${a.answered}문항${a.complete ? "" : ` · ${a.answered}/${a.total} 진행 중`}`;
+}
+function fmtDiff(v) {
+  if (v == null) return NOT_EVAL;
+  return (v > 0 ? "+" : "") + fmtPct(v, "%p");
+}
+function diffClass(v) {
+  return v == null || v === 0 ? "flat" : v > 0 ? "up" : "down";
+}
+function tagLabel(id, name) {
+  return `${esc(id)} ${esc(name || TAG_NAMES[id] || "")}`;
+}
+
+async function showResult(purpose) {
+  hideBanner();
+  $("qcard").hidden = true;
+  $("learnEmpty").hidden = true;
+  const box = $("resultCard");
+  try {
+    const r = await api("GET", `/users/${encodeURIComponent(S.user)}/assessment`, null, { purpose });
+    box.innerHTML = renderResult(r);
+    box.hidden = false;
+    const go = $("resultGo");
+    if (go) go.addEventListener("click", () => showTab("review"));
+    const next = $("resultNext");
+    if (next) next.addEventListener("click", () => startMode("post"));
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+function renderResult(r) {
+  const isPost = r.purpose === "post";
+  const title = isPost ? "사후 평가 완료!" : "사전 진단 완료!";
+  const sub = isPost ? "학습 전후의 문법 이해도를 확인하세요." : "현재 나의 문법 이해도를 확인하세요.";
+  const pre = r.pre, post = r.post;
+  const iq = r.improved_questions;
+  const iqText = iq == null ? "사전·사후 평가 완료 후 계산"
+    : iq > 0 ? `${iq}문항 향상` : iq < 0 ? `${-iq}문항 하락` : "변화 없음";
+  const bar = (label, a, cls) => {
+    const h = a.rate == null ? 0 : a.rate;
+    return `<div class="vbar-col">
+      <div class="vbar-area"><div class="vbar ${cls}" style="height:${h}%">
+        <span class="vbar-val ${cls}${a.answered ? "" : " none"}">${fmtRate(a)}</span></div></div>
+      <div class="vbar-label">${label}</div></div>`;
+  };
+  const rows = r.tags.map((t) => `<tr><td>${tagLabel(t.tag, t.name)}</td>
+      <td class="${t.pre.answered ? "" : "none"}">${fmtRate(t.pre)}</td><td class="${t.post.answered ? "" : "none"}">${fmtRate(t.post)}</td>
+      <td class="delta ${diffClass(t.diff)}">${fmtDiff(t.diff)}</td></tr>`).join("");
+  let weak;
+  if (r.remaining_weak.length) {
+    const scheduled = r.remaining_weak.some((w) => w.review_scheduled);
+    weak = `<div class="weak-box"><b>추가 학습이 필요한 개념</b>
+      ${r.remaining_weak.map((w) => `<div class="weak-name">${esc(w.name)} <span class="muted small">(${esc(w.tag)} · 정답률 ${fmtPct(w.rate)})</span></div>`).join("")}
+      <p class="muted small">${scheduled ? "해당 개념의 복습 일정이 등록되었습니다." : "복습·기록 탭에서 같은 개념의 문항으로 다시 확인해 보세요."}</p></div>`;
+  } else {
+    weak = `<div class="weak-box ok"><b>추가 학습이 필요한 개념</b><p class="small">이번 ${isPost ? "사후 평가" : "사전 진단"}에서 틀린 개념이 없어요.</p></div>`;
+  }
+  return `
+    <div class="result-head">
+      <div class="check">✓</div>
+      <h2>${title}</h2>
+      <p class="muted small">${sub}</p>
+      <div class="score">${fmtPct(r.score, "점")}</div>
+      <b>${r.answered}문항 중 ${r.correct}문항 정답</b>
+    </div>
+    <div class="stat-grid three">
+      <div class="stat center"><div class="stat-label">사전 진단</div><div class="stat-value sm ${pre.answered ? "" : "none"}">${fmtRate(pre)}</div><div class="stat-sub">${fmtCount(pre)}</div></div>
+      <div class="stat center"><div class="stat-label">사후 평가</div><div class="stat-value sm ${post.answered ? "blue" : "none"}">${fmtRate(post)}</div><div class="stat-sub">${fmtCount(post)}</div></div>
+      <div class="stat center"><div class="stat-label">개선 정도</div><div class="stat-value sm ${r.improvement == null ? "none" : diffClass(r.improvement)}">${fmtDiff(r.improvement)}</div><div class="stat-sub">${iqText}</div></div>
+    </div>
+    <h3>사전·사후 정답률 비교</h3>
+    <div class="vchart">
+      <div class="vaxis">${[100, 75, 50, 25, 0].map((v) => `<span style="bottom:${v}%">${v}%</span>`).join("")}</div>
+      <div class="vplot">
+        ${[100, 75, 50, 25].map((v) => `<div class="gridline" style="bottom:${v}%"></div>`).join("")}
+        ${bar("사전 진단", pre, "pre")}${bar("사후 평가", post, "post")}
+      </div>
+    </div>
+    <h3>문법 개념별 개선 결과</h3>
+    <table class="grid result-table"><thead><tr><th>문법 개념</th><th>사전</th><th>사후</th><th>변화</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    ${weak}
+    ${isPost ? "" : (r.post.complete ? "" : `<button id="resultNext" class="secondary wide">사후 평가 시작하기</button>`)}
+    <button id="resultGo" class="wide">복습 일정 확인하기</button>`;
+}
+
 // ---------- 설명 화면 ----------
 async function askExplain(payload, question) {
   showTab("explain");
@@ -315,15 +415,38 @@ async function loadReview() {
   if (!S.user) return;
   try {
     const now = demoNow();
-    const [rv, sm] = await Promise.all([
+    const [rv, sm, db] = await Promise.all([
       api("GET", "/reviews", null, { user_id: S.user, now }),
       api("GET", `/users/${encodeURIComponent(S.user)}/summary`, null, { now }),
+      api("GET", `/users/${encodeURIComponent(S.user)}/dashboard`, null, { now }),
     ]);
+    renderDashboard(db);
     renderReviews(rv);
     renderSummary(sm);
   } catch (err) {
     toast(err.message);
   }
+}
+
+function renderDashboard(d) {
+  $("dTotal").textContent = `${d.total_attempts}문항`;
+  $("dAcc").textContent = fmtPct(d.accuracy);
+  $("dAccSub").textContent = `${d.correct} / ${d.total_attempts}문항`;
+  $("dWeak").textContent = `${d.weak_tags.length}개`;
+  $("dTime").textContent = d.avg_seconds == null ? "-" : `${d.avg_seconds}초`;
+  const line = (a, cls) => `<div class="hbar"><div class="track"><div class="fill ${cls}" style="width:${a.rate || 0}%"></div></div>
+      <span class="hval${a.answered ? "" : " none"}">${fmtRate(a)}</span></div>`;
+  $("dBars").innerHTML = d.tag_compare.map((t) => `<div class="tag-bars">
+      <div class="tag-name">${tagLabel(t.tag, t.name)}</div>${line(t.pre, "pre")}${line(t.post, "post")}</div>`).join("");
+  const tr = d.today_review;
+  $("dTodayRate").textContent = tr.target ? fmtPct(tr.rate) : "-";
+  $("dTodayCount").textContent = tr.target ? `${tr.done} / ${tr.target}문항 완료` : "";
+  $("dTodayFill").style.width = `${tr.rate || 0}%`;
+  $("dTodayLeft").textContent = tr.target ? `남은 복습 문항: ${tr.remaining}문항` : "오늘 예정된 복습이 없어요.";
+  $("dWeakList").innerHTML = d.weak_tags.length
+    ? d.weak_tags.map((w) => `<div class="weak-row"><span>${tagLabel(w.tag, w.name)}</span>
+        <span class="warn-text">반복 오답 ${w.wrong_count}회</span></div>`).join("")
+    : `<p class="muted small">아직 집중 학습이 필요한 개념이 없어요.</p>`;
 }
 
 function fmtDate(s) {
